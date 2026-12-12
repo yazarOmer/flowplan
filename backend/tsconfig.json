@@ -19,5 +19,5 @@
       "@generated/*": ["./src/generated/prisma/*"]
     }
   },
-  "include": ["src/**/*", "tests/**/*"]
+  "include": ["src/**/*", "tests/**/*", "prisma.config.ts"]
 }
