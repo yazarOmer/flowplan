@@ -1,0 +1,23 @@
+# Bağımlılıklar
+node_modules/
+
+# Derleme ve test çıktıları
+dist/
+.next/
+coverage/
+
+# Prisma'nın ürettiği client (her ortamda yeniden üretilir)
+backend/src/generated/
+
+# Ortam değişkenleri: gizli bilgi içerir, ASLA commit edilmez
+.env
+.env.*
+!.env.example
+
+# Loglar
+*.log
+
+# İşletim sistemi ve editör
+Thumbs.db
+.DS_Store
+.idea/
