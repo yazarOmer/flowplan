@@ -1,13 +1,13 @@
 import { Router } from "express";
 import { db } from "@config/db";
 
-export const healthRouter = Router();
+const router = Router();
 
-healthRouter.get("/", (_req, res) => {
+router.get("/", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });
 
-healthRouter.get("/ready", async (_req, res) => {
+router.get("/ready", async (_req, res) => {
   try {
     await db.$queryRaw`SELECT 1`;
     res.status(200).json({ status: "ready", database: "up" });
@@ -15,3 +15,5 @@ healthRouter.get("/ready", async (_req, res) => {
     res.status(503).json({ status: "not_ready", database: "down" });
   }
 });
+
+export { router as healthRoutes };

@@ -1,7 +1,10 @@
 import express, { type Express } from "express";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "@config/auth";
-import { healthRouter } from "@modules/health/health.routes";
+import { errorHandler } from "@core/middlewares/error-handler";
+import { notFoundHandler } from "@core/middlewares/not-found";
+import { healthRoutes } from "@modules/health/health.routes";
+import { userRoutes } from "@modules/user/user.routes";
 
 export function createApp(): Express {
   const app = express();
@@ -12,7 +15,11 @@ export function createApp(): Express {
 
   app.use(express.json());
 
-  app.use("/health", healthRouter);
+  app.use("/health", healthRoutes);
+  app.use("/api/users", userRoutes);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 }

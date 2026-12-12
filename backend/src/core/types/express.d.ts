@@ -1,0 +1,14 @@
+import type { Auth } from "@config/auth";
+
+type AuthSession = NonNullable<Awaited<ReturnType<Auth["api"]["getSession"]>>>;
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: AuthSession["user"];
+      session?: AuthSession["session"];
+    }
+  }
+}
+
+export {};
