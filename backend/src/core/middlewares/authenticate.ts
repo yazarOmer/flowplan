@@ -1,10 +1,14 @@
-import type { RequestHandler } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { fromNodeHeaders } from "better-auth/node";
 import type { Auth } from "@config/auth";
 import { AppError } from "@core/errors/app-error";
 
-export function createAuthenticateMiddleware(auth: Auth): RequestHandler {
-  return async (req, _res, next) => {
+export function createAuthenticateMiddleware(auth: Auth) {
+  return async function authenticate(
+    req: Request,
+    _res: Response,
+    next: NextFunction,
+  ): Promise<void> {
     const result = await auth.api.getSession({
       headers: fromNodeHeaders(req.headers),
     });
