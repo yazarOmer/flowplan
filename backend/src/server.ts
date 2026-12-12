@@ -1,9 +1,10 @@
+import { env } from "@config/env";
 import { createApp } from "./app";
-
-const PORT = Number(process.env.PORT ?? 4000);
 
 const app = createApp();
 
-app.listen(PORT, () => {
-  console.log(`FlowPlan API http://localhost:${PORT} adresinde çalışıyor`);
+app.listen(env.PORT, () => {
+  console.log(
+    `FlowPlan API http://localhost:${env.PORT} adresinde çalışıyor (${env.NODE_ENV})`,
+  );
 });
