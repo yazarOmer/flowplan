@@ -11,6 +11,9 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  advanced: {
+    disableOriginCheck: false,
+  },
 });
 
 export type Auth = typeof auth;

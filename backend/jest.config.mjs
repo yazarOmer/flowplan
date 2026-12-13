@@ -1,8 +1,7 @@
 /** @type {import('jest').Config} */
-export default {
+const sharedConfig = {
   preset: "ts-jest",
   testEnvironment: "node",
-  roots: ["<rootDir>/src", "<rootDir>/tests"],
   moduleNameMapper: {
     "^@config/(.*)$": "<rootDir>/src/config/$1",
     "^@core/(.*)$": "<rootDir>/src/core/$1",
@@ -12,6 +11,24 @@ export default {
   },
   resetMocks: true,
   restoreMocks: true,
+};
+
+/** @type {import('jest').Config} */
+export default {
+  projects: [
+    {
+      ...sharedConfig,
+      displayName: "unit",
+      roots: ["<rootDir>/src", "<rootDir>/tests/unit"],
+    },
+    {
+      ...sharedConfig,
+      displayName: "integration",
+      roots: ["<rootDir>/src", "<rootDir>/tests/integration"],
+      setupFiles: ["<rootDir>/tests/integration/setup-env.ts"],
+      testTimeout: 30000,
+    },
+  ],
   collectCoverageFrom: [
     "src/**/*.ts",
     "!src/generated/**",
