@@ -1,0 +1,85 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Typecheck, lint, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: flowplan
+          POSTGRES_PASSWORD: flowplan
+          POSTGRES_DB: flowplan_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U flowplan"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://flowplan:flowplan@localhost:5432/flowplan_test
+      DIRECT_URL: postgresql://flowplan:flowplan@localhost:5432/flowplan_test
+      BETTER_AUTH_SECRET: ci-only-secret-never-used-in-any-real-environment
+      BETTER_AUTH_URL: http://localhost:4000
+      TRUSTED_ORIGINS: http://localhost:3000
+
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v7
+
+      - name: Node.js kur
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Prisma client üret
+        run: npx prisma generate
+
+      - name: Tip kontrolü
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Biçim kontrolü
+        run: npm run format:check
+
+      - name: Migration'ları test veritabanına uygula
+        run: npx prisma migrate deploy
+
+      - name: Testler ve coverage
+        run: npm run test:coverage
+
+      - name: Build
+        run: npm run build
