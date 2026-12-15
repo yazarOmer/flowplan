@@ -3,6 +3,7 @@ import { getOrganizationMembership, getUser } from "@core/http/request-context";
 import type {
   ChangeMemberRoleDto,
   CreateOrganizationDto,
+  TransferOwnershipDto,
   UpdateOrganizationDto,
 } from "./organization.dto";
 import type { OrganizationService } from "./organization.service";
@@ -72,6 +73,16 @@ export class OrganizationController {
     await this.service.removeMember(
       getOrganizationMembership(req),
       req.params.userId as string,
+    );
+
+    res.status(204).end();
+  };
+
+  transferOwnership = async (req: Request, res: Response): Promise<void> => {
+    const { userId } = req.body as TransferOwnershipDto;
+    await this.service.transferOwnership(
+      getOrganizationMembership(req),
+      userId,
     );
 
     res.status(204).end();

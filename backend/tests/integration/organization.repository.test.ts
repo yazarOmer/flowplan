@@ -161,4 +161,66 @@ describe("PrismaOrganizationRepository", () => {
       await repository.findMembership(organization.id, owner.id),
     ).toMatchObject({ role: "OWNER" });
   });
+
+  describe("transferOwnership", () => {
+    async function setupTransfer() {
+      const { owner, organization } = await createOrganization();
+      const currentOwner = {
+        organizationId: organization.id,
+        userId: owner.id,
+        role: "OWNER" as const,
+      };
+      const findRoles = async () => {
+        const members = await repository.findMembers(organization.id);
+        return Object.fromEntries(
+          members.map(({ userId, role }) => [userId, role]),
+        );
+      };
+      return { organization, currentOwner, findRoles };
+    }
+
+    it("iki rolü birlikte değiştirir", async () => {
+      const { organization, currentOwner, findRoles } = await setupTransfer();
+      const admin = await addMember(organization.id, "ADMIN");
+
+      expect(await repository.transferOwnership(currentOwner, admin)).toBe(
+        true,
+      );
+      expect(await findRoles()).toEqual({
+        [currentOwner.userId]: "ADMIN",
+        [admin.userId]: "OWNER",
+      });
+    });
+
+    it("yeni sahibin rolü değiştiyse eski sahibi de değiştirmez", async () => {
+      const { organization, currentOwner, findRoles } = await setupTransfer();
+      const member = await addMember(organization.id, "MEMBER");
+
+      expect(
+        await repository.transferOwnership(currentOwner, {
+          ...member,
+          role: "ADMIN",
+        }),
+      ).toBe(false);
+      expect(await findRoles()).toEqual({
+        [currentOwner.userId]: "OWNER",
+        [member.userId]: "MEMBER",
+      });
+    });
+
+    it("aynı anda gelen iki devirden yalnızca biri başarılı olur", async () => {
+      const { organization, currentOwner, findRoles } = await setupTransfer();
+      const first = await addMember(organization.id, "ADMIN");
+      const second = await addMember(organization.id, "ADMIN");
+
+      const results = await Promise.all([
+        repository.transferOwnership(currentOwner, first),
+        repository.transferOwnership(currentOwner, second),
+      ]);
+      const roles = Object.values(await findRoles());
+
+      expect(results.sort()).toEqual([false, true]);
+      expect(roles.sort()).toEqual(["ADMIN", "ADMIN", "OWNER"]);
+    });
+  });
 });

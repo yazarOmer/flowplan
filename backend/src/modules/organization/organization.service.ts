@@ -89,6 +89,26 @@ export class OrganizationService {
     this.assertMembershipUnchanged(removed);
   }
 
+  async transferOwnership(
+    actor: OrganizationMembership,
+    targetUserId: string,
+  ): Promise<void> {
+    const target = await this.getTargetMembership(actor, targetUserId);
+
+    if (!OrganizationPolicy.canTransferOwnership(actor.role, target.role)) {
+      throw new AppError(
+        "Sahipliği yalnızca OWNER, bir ADMIN'e devredebilir",
+        403,
+      );
+    }
+
+    const transferred = await this.organizations.transferOwnership(
+      actor,
+      target,
+    );
+    this.assertMembershipUnchanged(transferred);
+  }
+
   async leave(actor: OrganizationMembership): Promise<void> {
     if (!OrganizationPolicy.canLeaveOrganization(actor.role)) {
       throw new AppError(

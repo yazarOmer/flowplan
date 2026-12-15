@@ -30,6 +30,7 @@ function setup() {
     findMembers: jest.fn(),
     updateMemberRole: jest.fn(),
     removeMember: jest.fn(),
+    transferOwnership: jest.fn(),
   } satisfies jest.Mocked<IOrganizationRepository>;
 
   return { repository, service: new OrganizationService(repository) };
@@ -160,6 +161,48 @@ describe("OrganizationService", () => {
 
       await expect(
         service.removeMember(owner, member.userId),
+      ).rejects.toMatchObject({ statusCode: 409 });
+    });
+  });
+
+  describe("transferOwnership", () => {
+    it("OWNER, sahipliği ADMIN'e devreder", async () => {
+      const { repository, service } = setup();
+      repository.findMembership.mockResolvedValue(admin);
+      repository.transferOwnership.mockResolvedValue(true);
+
+      await service.transferOwnership(owner, admin.userId);
+
+      expect(repository.transferOwnership).toHaveBeenCalledWith(owner, admin);
+    });
+
+    it("hedef üye değilse 404 fırlatır ve yazmaz", async () => {
+      const { repository, service } = setup();
+      repository.findMembership.mockResolvedValue(null);
+
+      await expect(
+        service.transferOwnership(owner, "yabanci"),
+      ).rejects.toMatchObject({ statusCode: 404 });
+      expect(repository.transferOwnership).not.toHaveBeenCalled();
+    });
+
+    it("hedef MEMBER ise 403 fırlatır ve yazmaz", async () => {
+      const { repository, service } = setup();
+      repository.findMembership.mockResolvedValue(member);
+
+      await expect(
+        service.transferOwnership(owner, member.userId),
+      ).rejects.toMatchObject({ statusCode: 403 });
+      expect(repository.transferOwnership).not.toHaveBeenCalled();
+    });
+
+    it("üyelik bu sırada değiştiyse 409 fırlatır", async () => {
+      const { repository, service } = setup();
+      repository.findMembership.mockResolvedValue(admin);
+      repository.transferOwnership.mockResolvedValue(false);
+
+      await expect(
+        service.transferOwnership(owner, admin.userId),
       ).rejects.toMatchObject({ statusCode: 409 });
     });
   });
