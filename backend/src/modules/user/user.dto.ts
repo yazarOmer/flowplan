@@ -27,4 +27,12 @@ export const updateProfileSchema = z
     "Güncellenecek en az bir alan gönderilmeli",
   );
 
+export const deleteAccountSchema = z.object({
+  password: z
+    .string("Şifre metin olmalı")
+    .max(128, "Şifre en fazla 128 karakter olabilir")
+    .optional(),
+});
+
 export type UpdateProfileDto = z.infer<typeof updateProfileSchema>;
+export type DeleteAccountDto = z.infer<typeof deleteAccountSchema>;

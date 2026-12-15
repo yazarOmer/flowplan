@@ -22,6 +22,9 @@ export const organizationService = new OrganizationService(
   organizationRepository,
 );
 
-export const userService = new UserService(userRepository);
+export const userService = new UserService(userRepository, async (input) => {
+  const { password } = await auth.$context;
+  return password.verify(input);
+});
 
 export const sessionService = new SessionService(sessionRepository);

@@ -13,4 +13,10 @@ export interface UpdateUserProfileData {
 
 export interface IUserRepository {
   updateProfile(id: string, data: UpdateUserProfileData): Promise<UserProfile>;
+
+  /** Kullanıcının şifresi yoksa (Google/GitHub ile giriş) `null` döner. */
+  findPasswordHash(id: string): Promise<string | null>;
+
+  /** Kullanıcı bir organizasyonun OWNER'ı ise silmez ve `false` döner. */
+  deleteUnlessOwner(id: string): Promise<boolean>;
 }

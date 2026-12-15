@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
-import { getUser } from "@core/http/request-context";
+import { getSession, getUser } from "@core/http/request-context";
 import type { UserProfile } from "@shared/interfaces/user.repository.interface";
-import type { UpdateProfileDto } from "./user.dto";
+import type { DeleteAccountDto, UpdateProfileDto } from "./user.dto";
 import type { UserService } from "./user.service";
 
 export class UserController {
@@ -27,5 +27,16 @@ export class UserController {
     );
 
     res.status(200).json({ user });
+  };
+
+  deleteAccount = async (req: Request, res: Response): Promise<void> => {
+    const { password } = req.body as DeleteAccountDto;
+    await this.service.deleteAccount({
+      userId: getUser(req).id,
+      signedInAt: getSession(req).createdAt,
+      password,
+    });
+
+    res.status(204).end();
   };
 }
