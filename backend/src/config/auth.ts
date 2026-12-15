@@ -2,6 +2,8 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { db } from "./db";
 import { env } from "./env";
+import { passwordResetEmail } from "@core/email/templates/password-reset";
+import { emailSender } from "./email";
 
 export const auth = betterAuth({
   database: prismaAdapter(db, { provider: "postgresql" }),
@@ -10,6 +12,17 @@ export const auth = betterAuth({
   trustedOrigins: env.TRUSTED_ORIGINS,
   emailAndPassword: {
     enabled: true,
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, token }) => {
+      const resetUrl = new URL("/reset-password", env.FRONTEND_URL);
+      resetUrl.searchParams.set("token", token);
+
+      await emailSender.send({
+        to: user.email,
+        ...passwordResetEmail({ name: user.name, resetUrl: resetUrl.href }),
+      });
+    },
   },
   user: {
     additionalFields: {
@@ -30,6 +43,11 @@ export const auth = betterAuth({
   ],
   advanced: {
     disableOriginCheck: false,
+    backgroundTasks: {
+      // Yanıt e-postayı beklemez: süre farkı hesabın var olduğunu sızdırırdı.
+      // Gönderim hatasını better-auth yakalayıp loglar.
+      handler: (task) => void task,
+    },
   },
 });
 
