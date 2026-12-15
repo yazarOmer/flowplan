@@ -26,6 +26,7 @@ export default defineConfig(
           caughtErrorsIgnorePattern: "^_",
         },
       ],
+      "@typescript-eslint/unbound-method": ["error", { ignoreStatic: true }],
     },
   },
   {
