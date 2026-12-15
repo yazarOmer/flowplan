@@ -1,10 +1,26 @@
 import { Router } from "express";
-import { authenticate } from "@core/container";
+import { authenticate, userService } from "@core/container";
+import { validate } from "@core/middlewares/validate";
+import { UserController } from "./user.controller";
+import { deleteAccountSchema, updateProfileSchema } from "./user.dto";
 
 const router = Router();
+const controller = new UserController(userService);
 
-router.get("/me", authenticate, (req, res) => {
-  res.status(200).json({ user: req.user });
-});
+router.use(authenticate);
+
+router.get("/me", controller.getProfile);
+
+router.patch(
+  "/me",
+  validate({ body: updateProfileSchema }),
+  controller.updateProfile,
+);
+
+router.post(
+  "/me/delete",
+  validate({ body: deleteAccountSchema }),
+  controller.deleteAccount,
+);
 
 export { router as userRoutes };

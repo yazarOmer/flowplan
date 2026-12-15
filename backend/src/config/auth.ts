@@ -11,6 +11,23 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  user: {
+    additionalFields: {
+      timezone: {
+        type: "string",
+        required: true,
+        defaultValue: "Europe/Istanbul",
+        input: false,
+      },
+    },
+  },
+  disabledPaths: [
+    "/update-user",
+    "/list-sessions",
+    "/revoke-session",
+    "/revoke-sessions",
+    "/revoke-other-sessions",
+  ],
   advanced: {
     disableOriginCheck: false,
   },
