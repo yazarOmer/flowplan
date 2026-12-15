@@ -21,7 +21,13 @@ export const auth = betterAuth({
       },
     },
   },
-  disabledPaths: ["/update-user"],
+  disabledPaths: [
+    "/update-user",
+    "/list-sessions",
+    "/revoke-session",
+    "/revoke-sessions",
+    "/revoke-other-sessions",
+  ],
   advanced: {
     disableOriginCheck: false,
   },

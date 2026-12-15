@@ -6,8 +6,11 @@ import { PrismaOrganizationRepository } from "@modules/organization/organization
 import { OrganizationService } from "@modules/organization/organization.service";
 import { PrismaUserRepository } from "@modules/user/user.repository";
 import { UserService } from "@modules/user/user.service";
+import { PrismaSessionRepository } from "@modules/session/session.repository";
+import { SessionService } from "@modules/session/session.service";
 
 const organizationRepository = new PrismaOrganizationRepository(db);
+const sessionRepository = new PrismaSessionRepository(db);
 const userRepository = new PrismaUserRepository(db);
 
 export const authenticate = createAuthenticateMiddleware(auth);
@@ -20,3 +23,5 @@ export const organizationService = new OrganizationService(
 );
 
 export const userService = new UserService(userRepository);
+
+export const sessionService = new SessionService(sessionRepository);

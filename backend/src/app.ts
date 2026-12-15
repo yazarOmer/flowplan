@@ -6,6 +6,7 @@ import { notFoundHandler } from "@core/middlewares/not-found";
 import { healthRoutes } from "@modules/health/health.routes";
 import { organizationRoutes } from "@modules/organization/organization.routes";
 import { userRoutes } from "@modules/user/user.routes";
+import { sessionRoutes } from "@modules/session/session.routes";
 
 export function createApp(): Express {
   const app = express();
@@ -17,6 +18,7 @@ export function createApp(): Express {
   app.use(express.json());
 
   app.use("/health", healthRoutes);
+  app.use("/api/users/me/sessions", sessionRoutes);
   app.use("/api/users", userRoutes);
   app.use("/api/organizations", organizationRoutes);
 
