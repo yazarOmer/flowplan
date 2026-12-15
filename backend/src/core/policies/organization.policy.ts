@@ -23,6 +23,16 @@ export class OrganizationPolicy {
     );
   }
 
+  static canTransferOwnership(
+    actorRole: OrganizationRole,
+    targetRole: OrganizationRole,
+  ): boolean {
+    return (
+      actorRole === OrganizationRole.OWNER &&
+      targetRole === OrganizationRole.ADMIN
+    );
+  }
+
   static canRemoveMember(
     actorRole: OrganizationRole,
     targetRole: OrganizationRole,

@@ -52,4 +52,13 @@ export interface IOrganizationRepository {
 
   /** Üyelik okunduğundan beri değiştiyse silmez ve `false` döner. */
   removeMember(membership: OrganizationMembership): Promise<boolean>;
+
+  /**
+   * Eski sahibi ADMIN, yeni sahibi OWNER yapar. Üyeliklerden biri okunduğundan
+   * beri değiştiyse ikisini de değiştirmez ve `false` döner.
+   */
+  transferOwnership(
+    currentOwner: OrganizationMembership,
+    newOwner: OrganizationMembership,
+  ): Promise<boolean>;
 }

@@ -57,6 +57,24 @@ describe("OrganizationPolicy", () => {
     });
   });
 
+  describe("canTransferOwnership", () => {
+    it.each<TwoRoleCase>([
+      ["OWNER", "OWNER", false],
+      ["OWNER", "ADMIN", true],
+      ["OWNER", "MEMBER", false],
+      ["ADMIN", "OWNER", false],
+      ["ADMIN", "ADMIN", false],
+      ["ADMIN", "MEMBER", false],
+      ["MEMBER", "OWNER", false],
+      ["MEMBER", "ADMIN", false],
+      ["MEMBER", "MEMBER", false],
+    ])("%s, hedef %s → %s", (actor, target, expected) => {
+      expect(OrganizationPolicy.canTransferOwnership(actor, target)).toBe(
+        expected,
+      );
+    });
+  });
+
   describe("canRemoveMember", () => {
     it.each<TwoRoleCase>([
       ["OWNER", "OWNER", false],

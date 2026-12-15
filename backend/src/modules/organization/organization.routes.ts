@@ -12,6 +12,7 @@ import {
   createOrganizationSchema,
   organizationMemberParamsSchema,
   organizationParamsSchema,
+  transferOwnershipSchema,
   updateOrganizationSchema,
 } from "./organization.dto";
 
@@ -76,6 +77,12 @@ router.delete(
   validate({ params: organizationMemberParamsSchema }),
   authorizeOrganization(),
   controller.removeMember,
+);
+router.post(
+  "/:organizationId/transfer-ownership",
+  validate({ params: organizationParamsSchema, body: transferOwnershipSchema }),
+  authorizeOrganization(),
+  controller.transferOwnership,
 );
 
 export { router as organizationRoutes };

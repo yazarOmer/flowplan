@@ -153,6 +153,7 @@ describe("Organizasyonlar arası yalıtım", () => {
       await agent.patch(`${url}/members/${member.id}`).send({ role: "ADMIN" }),
       await agent.delete(`${url}/members/${member.id}`),
       await agent.delete(`${url}/members/me`),
+      await agent.post(`${url}/transfer-ownership`).send({ userId: admin.id }),
     ];
 
     expect(responses.map(({ status }) => status)).toEqual(
@@ -283,5 +284,56 @@ describe("Üye yönetimi", () => {
 
     expect(response.status).toBe(403);
     expect(await findRole(id, owner.id)).toBe("OWNER");
+  });
+});
+
+describe("Sahiplik devri", () => {
+  it("OWNER devreder, ADMIN olur ve artık organizasyondan ayrılabilir", async () => {
+    const { id, url } = await createOrganization();
+
+    const transfer = await owner.agent
+      .post(`${url}/transfer-ownership`)
+      .send({ userId: admin.id });
+
+    expect(transfer.status).toBe(204);
+    expect(await findRole(id, admin.id)).toBe("OWNER");
+    expect(await findRole(id, owner.id)).toBe("ADMIN");
+
+    const leave = await owner.agent.delete(`${url}/members/me`);
+
+    expect(leave.status).toBe(204);
+  });
+
+  it("MEMBER'a devredilemez: 403 döner, roller değişmez", async () => {
+    const { id, url } = await createOrganization();
+
+    const response = await owner.agent
+      .post(`${url}/transfer-ownership`)
+      .send({ userId: member.id });
+
+    expect(response.status).toBe(403);
+    expect(await findRole(id, owner.id)).toBe("OWNER");
+    expect(await findRole(id, member.id)).toBe("MEMBER");
+  });
+
+  it("ADMIN sahipliği üzerine alamaz: 403 döner", async () => {
+    const { id, url } = await createOrganization();
+
+    const response = await admin.agent
+      .post(`${url}/transfer-ownership`)
+      .send({ userId: admin.id });
+
+    expect(response.status).toBe(403);
+    expect(await findRole(id, owner.id)).toBe("OWNER");
+  });
+
+  it("yeni sahip belirtilmezse 400 döner", async () => {
+    const { url } = await createOrganization();
+
+    const response = await owner.agent
+      .post(`${url}/transfer-ownership`)
+      .send({});
+
+    expect(response.status).toBe(400);
   });
 });

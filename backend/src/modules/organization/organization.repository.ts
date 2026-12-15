@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@generated/client";
+import { Prisma, type PrismaClient } from "@generated/client";
 import { OrganizationRole } from "@generated/enums";
 import type {
   AssignableOrganizationRole,
@@ -8,6 +8,13 @@ import type {
   OrganizationMembership,
   OrganizationWithRole,
 } from "@shared/interfaces/organization.repository.interface";
+
+function isRecordNotFound(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2025"
+  );
+}
 
 export class PrismaOrganizationRepository implements IOrganizationRepository {
   constructor(private readonly db: PrismaClient) {}
@@ -110,5 +117,34 @@ export class PrismaOrganizationRepository implements IOrganizationRepository {
     });
 
     return count === 1;
+  }
+
+  async transferOwnership(
+    currentOwner: OrganizationMembership,
+    newOwner: OrganizationMembership,
+  ): Promise<boolean> {
+    try {
+      // Sıra önemli: aynı anda iki OWNER olamaz, önce eski sahip değişir
+      await this.db.$transaction([
+        this.changeRole(currentOwner, OrganizationRole.ADMIN),
+        this.changeRole(newOwner, OrganizationRole.OWNER),
+      ]);
+      return true;
+    } catch (error) {
+      if (isRecordNotFound(error)) {
+        return false;
+      }
+      throw error;
+    }
+  }
+
+  private changeRole(
+    { organizationId, userId, role }: OrganizationMembership,
+    newRole: OrganizationRole,
+  ) {
+    return this.db.organizationMember.update({
+      where: { organizationId_userId: { organizationId, userId }, role },
+      data: { role: newRole },
+    });
   }
 }

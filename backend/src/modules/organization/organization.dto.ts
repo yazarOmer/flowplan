@@ -22,6 +22,10 @@ export const changeMemberRoleSchema = z.object({
   ),
 });
 
+export const transferOwnershipSchema = z.object({
+  userId: z.string("Yeni sahip zorunlu").min(1, "Yeni sahip zorunlu"),
+});
+
 export const organizationParamsSchema = z.object({
   organizationId: z.uuid("Geçersiz organizasyon kimliği"),
 });
@@ -33,3 +37,4 @@ export const organizationMemberParamsSchema = organizationParamsSchema.extend({
 export type CreateOrganizationDto = z.infer<typeof createOrganizationSchema>;
 export type UpdateOrganizationDto = z.infer<typeof updateOrganizationSchema>;
 export type ChangeMemberRoleDto = z.infer<typeof changeMemberRoleSchema>;
+export type TransferOwnershipDto = z.infer<typeof transferOwnershipSchema>;
