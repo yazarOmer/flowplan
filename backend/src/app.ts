@@ -4,6 +4,7 @@ import { auth } from "@config/auth";
 import { errorHandler } from "@core/middlewares/error-handler";
 import { notFoundHandler } from "@core/middlewares/not-found";
 import { healthRoutes } from "@modules/health/health.routes";
+import { organizationRoutes } from "@modules/organization/organization.routes";
 import { userRoutes } from "@modules/user/user.routes";
 
 export function createApp(): Express {
@@ -17,6 +18,7 @@ export function createApp(): Express {
 
   app.use("/health", healthRoutes);
   app.use("/api/users", userRoutes);
+  app.use("/api/organizations", organizationRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
