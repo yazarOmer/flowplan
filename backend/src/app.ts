@@ -7,6 +7,10 @@ import { healthRoutes } from "@modules/health/health.routes";
 import { organizationRoutes } from "@modules/organization/organization.routes";
 import { userRoutes } from "@modules/user/user.routes";
 import { sessionRoutes } from "@modules/session/session.routes";
+import {
+  invitationRoutes,
+  organizationInvitationRoutes,
+} from "@modules/invitation/invitation.routes";
 
 export function createApp(): Express {
   const app = express();
@@ -20,7 +24,12 @@ export function createApp(): Express {
   app.use("/health", healthRoutes);
   app.use("/api/users/me/sessions", sessionRoutes);
   app.use("/api/users", userRoutes);
+  app.use(
+    "/api/organizations/:organizationId/invitations",
+    organizationInvitationRoutes,
+  );
   app.use("/api/organizations", organizationRoutes);
+  app.use("/api/invitations", invitationRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
