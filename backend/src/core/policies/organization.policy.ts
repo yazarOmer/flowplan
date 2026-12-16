@@ -46,4 +46,22 @@ export class OrganizationPolicy {
         return false;
     }
   }
+
+  static canManageInvitations(actorRole: OrganizationRole): boolean {
+    return actorRole !== OrganizationRole.MEMBER;
+  }
+
+  static canInvite(
+    actorRole: OrganizationRole,
+    invitedRole: OrganizationRole,
+  ): boolean {
+    switch (actorRole) {
+      case OrganizationRole.OWNER:
+        return invitedRole !== OrganizationRole.OWNER;
+      case OrganizationRole.ADMIN:
+        return invitedRole === OrganizationRole.MEMBER;
+      case OrganizationRole.MEMBER:
+        return false;
+    }
+  }
 }

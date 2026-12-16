@@ -39,6 +39,32 @@ describe("OrganizationPolicy", () => {
     });
   });
 
+  describe("canManageInvitations", () => {
+    it.each<SingleRoleCase>([
+      ["OWNER", true],
+      ["ADMIN", true],
+      ["MEMBER", false],
+    ])("%s → %s", (actor, expected) => {
+      expect(OrganizationPolicy.canManageInvitations(actor)).toBe(expected);
+    });
+  });
+
+  describe("canInvite", () => {
+    it.each<TwoRoleCase>([
+      ["OWNER", "OWNER", false],
+      ["OWNER", "ADMIN", true],
+      ["OWNER", "MEMBER", true],
+      ["ADMIN", "OWNER", false],
+      ["ADMIN", "ADMIN", false],
+      ["ADMIN", "MEMBER", true],
+      ["MEMBER", "OWNER", false],
+      ["MEMBER", "ADMIN", false],
+      ["MEMBER", "MEMBER", false],
+    ])("%s, davet rolü %s → %s", (actor, invited, expected) => {
+      expect(OrganizationPolicy.canInvite(actor, invited)).toBe(expected);
+    });
+  });
+
   describe("canChangeMemberRole", () => {
     it.each<TwoRoleCase>([
       ["OWNER", "OWNER", false],

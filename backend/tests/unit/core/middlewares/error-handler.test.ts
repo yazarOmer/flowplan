@@ -32,6 +32,19 @@ describe("errorHandler", () => {
     expect(res.json).toHaveBeenCalledWith({ message: "Geçersiz", details });
   });
 
+  it("5xx AppError'ı nedeniyle birlikte loglar, 4xx'i loglamaz", () => {
+    const error = new AppError("E-posta gönderilemedi", 502, undefined, {
+      cause: new Error("Resend yanıt vermedi"),
+    });
+
+    runErrorHandler(new AppError("Proje bulunamadı", 404));
+    expect(console.error).not.toHaveBeenCalled();
+
+    const res = runErrorHandler(error);
+    expect(console.error).toHaveBeenCalledWith(error);
+    expect(res.json).toHaveBeenCalledWith({ message: "E-posta gönderilemedi" });
+  });
+
   it("bozuk JSON hatasını 400'e çevirir", () => {
     const res = runErrorHandler({ type: "entity.parse.failed" });
 

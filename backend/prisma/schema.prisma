@@ -9,17 +9,18 @@ datasource db {
 }
 
 model User {
-  id            String               @id
-  name          String
-  email         String               @unique
-  emailVerified Boolean              @default(false)
-  image         String?
-  timezone      String               @default("Europe/Istanbul")
-  createdAt     DateTime             @default(now())
-  updatedAt     DateTime             @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  memberships   OrganizationMember[]
+  id              String               @id
+  name            String
+  email           String               @unique
+  emailVerified   Boolean              @default(false)
+  image           String?
+  timezone        String               @default("Europe/Istanbul")
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  sessions        Session[]
+  accounts        Account[]
+  memberships     OrganizationMember[]
+  sentInvitations Invitation[]
 }
 
 model Session {
@@ -73,11 +74,12 @@ enum OrganizationRole {
 }
 
 model Organization {
-  id        String               @id @default(uuid(7)) @db.Uuid
-  name      String
-  createdAt DateTime             @default(now())
-  updatedAt DateTime             @updatedAt
-  members   OrganizationMember[]
+  id          String               @id @default(uuid(7)) @db.Uuid
+  name        String
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  members     OrganizationMember[]
+  invitations Invitation[]
 }
 
 model OrganizationMember {
@@ -91,4 +93,21 @@ model OrganizationMember {
 
   @@id([organizationId, userId])
   @@index([userId])
+}
+
+model Invitation {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  organizationId String           @db.Uuid
+  email          String
+  role           OrganizationRole
+  tokenHash      String           @unique
+  invitedById    String?
+  expiresAt      DateTime
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy      User?            @relation(fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, email])
+  @@index([invitedById])
 }
